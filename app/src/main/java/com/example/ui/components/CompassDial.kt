@@ -142,17 +142,26 @@ fun CompassDial(
         center = center,
       )
 
-      // Outer bezel ring
+      // Outer metallic highlight bezel ring
       drawCircle(
-        color = borderColor,
+        brush =
+          Brush.linearGradient(
+            colors =
+              listOf(
+                borderColor.copy(alpha = 0.95f),
+                borderColor.copy(alpha = 0.35f),
+                targetColor.copy(alpha = 0.35f),
+                borderColor.copy(alpha = 0.85f),
+              ),
+          ),
         radius = outerBezelRadius,
         center = center,
-        style = Stroke(width = 2.dp.toPx()),
+        style = Stroke(width = 2.5.dp.toPx()),
       )
 
-      // Inner structural ring
+      // Subtle inner precision ring
       drawCircle(
-        color = borderColor.copy(alpha = 0.5f),
+        color = borderColor.copy(alpha = 0.45f),
         radius = radius * 0.41f,
         center = center,
         style = Stroke(width = 1.dp.toPx()),
@@ -165,7 +174,7 @@ fun CompassDial(
         val arcColor = if (absDelta <= 3f) EmeraldGood else targetColor
         val arcRadius = outerBezelRadius - 3.dp.toPx()
         drawArc(
-          color = arcColor.copy(alpha = 0.28f),
+          color = arcColor.copy(alpha = 0.30f),
           startAngle = -90f,
           sweepAngle = delta,
           useCenter = false,
@@ -177,6 +186,32 @@ fun CompassDial(
 
       // Rotating compass rose (counter-rotated by azimuth so current heading aligns at 12 o'clock)
       rotate(degrees = -azimuthDegrees, pivot = center) {
+        // Sculpted subtle 4-point directional star behind the level reticle
+        val starOuter = radius * 0.40f
+        val starInner = radius * 0.25f
+        val starWidth = 8.dp.toPx()
+
+        val northRay =
+          Path().apply {
+            moveTo(center.x, center.y - starOuter)
+            lineTo(center.x + starWidth, center.y - starInner)
+            lineTo(center.x - starWidth, center.y - starInner)
+            close()
+          }
+        drawPath(path = northRay, color = northColor.copy(alpha = 0.85f))
+
+        listOf(90f, 180f, 270f).forEach { dirDeg ->
+          rotate(degrees = dirDeg, pivot = center) {
+            val ray =
+              Path().apply {
+                moveTo(center.x, center.y - starOuter * 0.92f)
+                lineTo(center.x + starWidth * 0.8f, center.y - starInner)
+                lineTo(center.x - starWidth * 0.8f, center.y - starInner)
+                close()
+              }
+            drawPath(path = ray, color = mutedTextColor.copy(alpha = 0.28f))
+          }
+        }
         // Degree tick marks every 2 degrees
         for (deg in 0 until 360 step 2) {
           val isMajor = deg % 30 == 0

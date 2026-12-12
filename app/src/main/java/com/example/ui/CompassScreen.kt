@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -67,6 +68,7 @@ import com.example.sensor.CardinalDirection
 import com.example.sensor.SensorAccuracy
 import com.example.ui.components.CalibrationSheet
 import com.example.ui.components.CompassDial
+import com.example.ui.components.StudioInfoSheet
 import com.example.ui.theme.AmberWarn
 import com.example.ui.theme.CrimsonLow
 import com.example.ui.theme.EmeraldGood
@@ -82,6 +84,8 @@ fun CompassScreen(
   onToggleHaptics: () -> Unit,
   onOpenCalibration: () -> Unit,
   onDismissCalibration: () -> Unit,
+  onOpenStudioInfo: () -> Unit,
+  onDismissStudioInfo: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val colorScheme = MaterialTheme.colorScheme
@@ -110,7 +114,7 @@ fun CompassScreen(
       colors =
         listOf(
           colorScheme.background,
-          colorScheme.surface.copy(alpha = 0.85f),
+          colorScheme.surface.copy(alpha = 0.88f),
           colorScheme.background,
         )
     )
@@ -124,12 +128,12 @@ fun CompassScreen(
     contentAlignment = Alignment.Center,
   ) {
     BoxWithConstraints(
-      modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)
+      modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
       val isWideLayout = maxWidth > 620.dp && maxWidth > maxHeight
 
       if (isWideLayout) {
-        val dialMaxSize = min(maxHeight - 24.dp, maxWidth * 0.48f)
+        val dialMaxSize = min(maxHeight - 24.dp, maxWidth * 0.46f)
         Row(
           modifier = Modifier.fillMaxSize(),
           verticalAlignment = Alignment.CenterVertically,
@@ -157,7 +161,7 @@ fun CompassScreen(
 
           Column(
             modifier = Modifier.weight(1f).widthIn(max = 420.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
             TopHeaderBar(
@@ -165,6 +169,7 @@ fun CompassScreen(
               isHapticsEnabled = uiState.isHapticsEnabled,
               onToggleTheme = onToggleTheme,
               onToggleHaptics = onToggleHaptics,
+              onOpenStudioInfo = onOpenStudioInfo,
             )
 
             HeadingReadoutSection(uiState = uiState)
@@ -182,10 +187,12 @@ fun CompassScreen(
               targetBearing = uiState.targetBearing,
               onToggleTargetBearing = onToggleTargetBearing,
             )
+
+            StudioFooterChip(onClick = onOpenStudioInfo)
           }
         }
       } else {
-        val dialSize = min(maxWidth - 16.dp, maxHeight * 0.46f)
+        val dialSize = min(maxWidth - 16.dp, maxHeight * 0.43f)
         Column(
           modifier = Modifier.fillMaxSize().widthIn(max = 540.dp).align(Alignment.Center),
           horizontalAlignment = Alignment.CenterHorizontally,
@@ -196,6 +203,7 @@ fun CompassScreen(
             isHapticsEnabled = uiState.isHapticsEnabled,
             onToggleTheme = onToggleTheme,
             onToggleHaptics = onToggleHaptics,
+            onOpenStudioInfo = onOpenStudioInfo,
           )
 
           HeadingReadoutSection(uiState = uiState)
@@ -220,7 +228,7 @@ fun CompassScreen(
 
           Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
             AnimatedVisibility(
@@ -240,6 +248,8 @@ fun CompassScreen(
               targetBearing = uiState.targetBearing,
               onToggleTargetBearing = onToggleTargetBearing,
             )
+
+            StudioFooterChip(onClick = onOpenStudioInfo)
           }
         }
       }
@@ -249,6 +259,10 @@ fun CompassScreen(
   if (uiState.showCalibrationSheet) {
     CalibrationSheet(onDismiss = onDismissCalibration)
   }
+
+  if (uiState.showStudioSheet) {
+    StudioInfoSheet(onDismiss = onDismissStudioInfo)
+  }
 }
 
 @Composable
@@ -257,69 +271,96 @@ private fun TopHeaderBar(
   isHapticsEnabled: Boolean,
   onToggleTheme: () -> Unit,
   onToggleHaptics: () -> Unit,
+  onOpenStudioInfo: () -> Unit,
 ) {
   val colorScheme = MaterialTheme.colorScheme
-  Row(
+  Surface(
+    shape = RoundedCornerShape(20.dp),
+    color = colorScheme.surface.copy(alpha = 0.78f),
+    border = BorderStroke(1.dp, colorScheme.outline.copy(alpha = 0.55f)),
     modifier = Modifier.fillMaxWidth(),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
   ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Surface(
-        shape = CircleShape,
-        color = colorScheme.primary.copy(alpha = 0.14f),
-        modifier = Modifier.size(36.dp),
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+          Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onOpenStudioInfo)
+            .padding(horizontal = 4.dp, vertical = 4.dp)
+            .testTag("header_studio_button"),
       ) {
-        Box(contentAlignment = Alignment.Center) {
-          Icon(
-            imageVector = Icons.Outlined.Explore,
-            contentDescription = null,
-            tint = colorScheme.primary,
-            modifier = Modifier.size(20.dp),
+        Surface(
+          shape = CircleShape,
+          color = colorScheme.primary.copy(alpha = 0.16f),
+          modifier = Modifier.size(36.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.Outlined.Explore,
+              contentDescription = null,
+              tint = colorScheme.primary,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+        }
+        Spacer(modifier = Modifier.width(10.dp))
+        Column {
+          Text(
+            text = stringResource(R.string.title_compass),
+            style = MaterialTheme.typography.titleMedium,
+            color = colorScheme.onSurface,
+          )
+          Text(
+            text = stringResource(R.string.studio_name),
+            style = MaterialTheme.typography.labelSmall,
+            color = colorScheme.secondary,
           )
         }
       }
-      Spacer(modifier = Modifier.width(10.dp))
-      Column {
-        Text(
-          text = stringResource(R.string.title_compass),
-          style = MaterialTheme.typography.titleMedium,
-          color = colorScheme.onBackground,
-        )
-        Text(
-          text = stringResource(R.string.magnetic_north),
-          style = MaterialTheme.typography.labelSmall,
-          color = colorScheme.onSurfaceVariant,
-        )
-      }
-    }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-      IconButton(
-        onClick = onToggleHaptics,
-        modifier = Modifier.minimumInteractiveComponentSize().testTag("toggle_haptics_button"),
-      ) {
-        Icon(
-          imageVector = Icons.Filled.Vibration,
-          contentDescription = stringResource(R.string.action_toggle_haptics),
-          tint =
-            if (isHapticsEnabled) {
-              colorScheme.secondary
-            } else {
-              colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
-            },
-        )
-      }
+      Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+        IconButton(
+          onClick = onOpenStudioInfo,
+          modifier = Modifier.minimumInteractiveComponentSize().testTag("studio_info_button"),
+        ) {
+          Icon(
+            imageVector = Icons.Outlined.AutoAwesome,
+            contentDescription = stringResource(R.string.action_studio_info),
+            tint = colorScheme.secondary,
+          )
+        }
 
-      IconButton(
-        onClick = onToggleTheme,
-        modifier = Modifier.minimumInteractiveComponentSize().testTag("toggle_theme_button"),
-      ) {
-        Icon(
-          imageVector = if (isDarkMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-          contentDescription = stringResource(R.string.action_toggle_theme),
-          tint = colorScheme.onBackground,
-        )
+        IconButton(
+          onClick = onToggleHaptics,
+          modifier = Modifier.minimumInteractiveComponentSize().testTag("toggle_haptics_button"),
+        ) {
+          Icon(
+            imageVector = Icons.Filled.Vibration,
+            contentDescription = stringResource(R.string.action_toggle_haptics),
+            tint =
+              if (isHapticsEnabled) {
+                colorScheme.onSurface
+              } else {
+                colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+              },
+          )
+        }
+
+        IconButton(
+          onClick = onToggleTheme,
+          modifier = Modifier.minimumInteractiveComponentSize().testTag("toggle_theme_button"),
+        ) {
+          Icon(
+            imageVector = if (isDarkMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+            contentDescription = stringResource(R.string.action_toggle_theme),
+            tint = colorScheme.onSurface,
+          )
+        }
       }
     }
   }
@@ -340,7 +381,7 @@ private fun HeadingReadoutSection(uiState: CompassUiState) {
     ) {
       Text(
         text = "${uiState.displayDegrees}°",
-        style = MaterialTheme.typography.displayLarge,
+        style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
         color = colorScheme.onBackground,
         modifier = Modifier.testTag("heading_degrees_text"),
       )
@@ -437,7 +478,6 @@ private fun TelemetryRow(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    // Accuracy / Calibration button
     Surface(
       onClick = onOpenCalibration,
       shape = RoundedCornerShape(16.dp),
@@ -492,7 +532,6 @@ private fun TelemetryRow(
       }
     }
 
-    // Magnetic Field Strength
     TelemetryStatCard(
       label = stringResource(R.string.field_strength_label),
       value = fieldText,
@@ -500,7 +539,6 @@ private fun TelemetryRow(
       modifier = Modifier.weight(1f).testTag("magnetic_field_card"),
     )
 
-    // Level / Tilt
     TelemetryStatCard(
       label = stringResource(R.string.tilt_label),
       value = if (totalTiltDeg <= 2) "0°" else "${totalTiltDeg}°",
@@ -561,7 +599,7 @@ private fun BearingLockButton(
           containerColor = colorScheme.primary,
           contentColor = colorScheme.onPrimary,
         ),
-      modifier = Modifier.fillMaxWidth().height(54.dp).testTag("lock_bearing_button"),
+      modifier = Modifier.fillMaxWidth().height(52.dp).testTag("lock_bearing_button"),
     ) {
       Icon(
         imageVector = Icons.Filled.GpsFixed,
@@ -583,7 +621,7 @@ private fun BearingLockButton(
           containerColor = colorScheme.secondary.copy(alpha = 0.18f),
           contentColor = colorScheme.secondary,
         ),
-      modifier = Modifier.fillMaxWidth().height(54.dp).testTag("clear_bearing_button"),
+      modifier = Modifier.fillMaxWidth().height(52.dp).testTag("clear_bearing_button"),
     ) {
       Icon(
         imageVector = Icons.Filled.Close,
@@ -594,6 +632,40 @@ private fun BearingLockButton(
       Text(
         text = stringResource(R.string.action_clear_bearing),
         style = MaterialTheme.typography.titleMedium,
+      )
+    }
+  }
+}
+
+@Composable
+private fun StudioFooterChip(onClick: () -> Unit) {
+  val colorScheme = MaterialTheme.colorScheme
+  Surface(
+    onClick = onClick,
+    shape = CircleShape,
+    color = colorScheme.surface.copy(alpha = 0.65f),
+    border = BorderStroke(1.dp, colorScheme.outline.copy(alpha = 0.45f)),
+    modifier = Modifier.testTag("studio_footer_chip"),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.created_by_studio),
+        style = MaterialTheme.typography.labelSmall,
+        color = colorScheme.onSurfaceVariant,
+      )
+      Text(
+        text = "•",
+        style = MaterialTheme.typography.labelSmall,
+        color = colorScheme.secondary,
+      )
+      Text(
+        text = stringResource(R.string.studio_app_today_prayer),
+        style = MaterialTheme.typography.labelSmall,
+        color = colorScheme.secondary,
       )
     }
   }

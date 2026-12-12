@@ -27,6 +27,7 @@ data class CompassUiState(
   val isDarkMode: Boolean = true,
   val isHapticsEnabled: Boolean = true,
   val showCalibrationSheet: Boolean = false,
+  val showStudioSheet: Boolean = false,
 ) {
   val targetDeltaDegrees: Int?
     get() =
@@ -89,15 +90,6 @@ class CompassViewModel(application: Application) : AndroidViewModel(application)
     }
   }
 
-  fun setTargetBearing(degrees: Int) {
-    val normalized = CompassMath.roundedDegrees(degrees.toFloat())
-    _uiState.update { it.copy(targetBearing = normalized) }
-  }
-
-  fun clearTargetBearing() {
-    _uiState.update { it.copy(targetBearing = null) }
-  }
-
   fun toggleDarkMode() {
     _uiState.update { it.copy(isDarkMode = !it.isDarkMode) }
   }
@@ -112,5 +104,13 @@ class CompassViewModel(application: Application) : AndroidViewModel(application)
 
   fun dismissCalibrationSheet() {
     _uiState.update { it.copy(showCalibrationSheet = false) }
+  }
+
+  fun openStudioSheet() {
+    _uiState.update { it.copy(showStudioSheet = true) }
+  }
+
+  fun dismissStudioSheet() {
+    _uiState.update { it.copy(showStudioSheet = false) }
   }
 }
