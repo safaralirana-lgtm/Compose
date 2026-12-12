@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Compass</string>
+    <string name="title_compass">Compass</string>
+    <string name="magnetic_north">Magnetic North</string>
+    <string name="action_lock_bearing">Lock Bearing</string>
+    <string name="action_clear_bearing">Clear Lock</string>
+    <string name="action_toggle_theme">Toggle Day or Night Mode</string>
+    <string name="action_toggle_haptics">Toggle Cardinal Haptics</string>
+    <string name="action_calibration_guide">Calibration Guide</string>
+    <string name="accuracy_label">Sensor Accuracy</string>
+    <string name="accuracy_high">High</string>
+    <string name="accuracy_medium">Medium</string>
+    <string name="accuracy_low">Low</string>
+    <string name="accuracy_unreliable">Calibrate</string>
+    <string name="field_strength_label">Magnetic Field</string>
+    <string name="tilt_label">Level</string>
+    <string name="sensor_unavailable_title">Magnetometer Unavailable</string>
+    <string name="sensor_unavailable_desc">This device does not report a magnetic compass sensor.</string>
+    <string name="calibration_title">Calibrate Your Compass</string>
+    <string name="calibration_subtitle">Move your phone in a figure-8 pattern a few times away from metal objects or magnetic cases.</string>
+    <string name="calibration_tip_1">Tilt and rotate your phone through all three axes in a smooth figure-8 motion.</string>
+    <string name="calibration_tip_2">Keep away from laptops, speakers, magnets, and steel structures.</string>
+    <string name="calibration_tip_3">Hold the device flat using the center bubble reticle for best heading accuracy.</string>
+    <string name="action_done">Done</string>
+    <string name="target_bearing_format">Target %1$d°</string>
+    <string name="on_target">On Target</string>
+    <string name="turn_right_format">%1$d° Right</string>
+    <string name="turn_left_format">%1$d° Left</string>
+    <string name="direction_n">North</string>
+    <string name="direction_ne">North-East</string>
+    <string name="direction_e">East</string>
+    <string name="direction_se">South-East</string>
+    <string name="direction_s">South</string>
+    <string name="direction_sw">South-West</string>
+    <string name="direction_w">West</string>
+    <string name="direction_nw">North-West</string>
+</resources>

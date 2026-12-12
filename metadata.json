@@ -1,0 +1,6 @@
+{
+  "name": "Compass",
+  "description": "A clean, accurate Android compass with live heading, cardinal directions, target bearing lock, and sensor calibration status.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
